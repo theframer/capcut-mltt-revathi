@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CapCut Malayalam — Revathi ML-TT Converter • trudev.in</title>
+  <meta name="description" content="Paste Malayalam → get CapCut-ready Revathi ML-TT code. Laser-focused tool for titles in CapCut. By Amal Dev Anilkumar — trudev.in" />
+  <meta name="theme-color" content="#0b0c0f" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <style>
+    :root{--bg:#0b0c0f;--card:#12141a;--muted:#9aa0a6;--fg:#e8eaed;--accent:#7cdd78;--border:#262a33}
+    *{box-sizing:border-box} html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg);display:grid;grid-template-rows:auto 1fr auto}
+    header,footer{background:transparent;border-bottom:1px solid var(--border)}
+    footer{border-top:1px solid var(--border);border-bottom:none}
+    .wrap{width:min(860px,92vw);margin:0 auto;padding:14px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{
+  width:28px;height:28px;border-radius:8px;
+  background:linear-gradient(135deg,#7cdd78,#4db6ac);
+  display:grid;place-items:center;           /* center the text */
+  color:#ffffff;                              /* “tr” color */
+  font-weight:800;                            /* bold */
+  font-size:14px;                             /* tweak if you change size */
+  line-height:1;                              /* tight */
+  text-transform:lowercase;                   /* ensure “tr” is lowercase */
+  user-select:none;
+}
+    h1{font-size:18px;margin:0}
+    .sub{color:var(--muted);font-size:12px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin:16px auto}
+    .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 10px;border:1px solid var(--border);border-radius:999px;background:#0d0f14}
+    .warn{background:#1a0d0d;border-color:#4c2e2e;color:#ffb3b3}
+    .io{display:grid;grid-template-columns:1fr;gap:12px}
+    @media (min-width:900px){.io{grid-template-columns:1fr 1fr}}
+    textarea{width:100%;min-height:160px;background:#0d0f14;color:#e8eaed;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.5;resize:vertical}
+    .btn{appearance:none;border:1px solid var(--border);background:#0d0f14;color:#e8eaed;padding:10px 12px;border-radius:10px;font-size:14px;cursor:pointer}
+    .btn.primary{background:var(--accent);color:#0c1b0f;border-color:#6cd068;font-weight:600}
+    .switch{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+    .switch button{border:0;background:transparent;padding:8px 12px;font-size:13px;color:var(--muted)}
+    .switch button.active{background:var(--accent);color:#0c1b0f}
+    .row{display:flex;gap:8px;flex-wrap:wrap}
+    .hr{height:1px;background:var(--border);margin:12px 0}
+    .muted{color:var(--muted);font-size:12px}
+    .right{margin-left:auto}
+    .notice{display:none;margin-top:10px}
+    a{color:#a8d6ff;text-decoration:none}
+    a:hover{text-decoration:underline}
+  </style>
+
+  <!-- Load LibIndic/Payyans maps dynamically; PWA caches for offline after first run -->
+  <script type="module">
+    try {
+      const mod = await import('https://unpkg.com/@indicjs/unicode-conversion-maps?module');
+      window.__PAYYANS_MAPS__ = mod.default || mod;
+      console.log('[Maps] Loaded:', Object.keys(window.__PAYYANS_MAPS__||{}));
+    } catch (e) {
+      console.warn('[Maps] Could not load from CDN. Using limited fallback until online.', e);
+      window.__PAYYANS_MAPS__ = null;
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo" aria-label="trudev logo">tr</div>
+        <div>
+          <h1>CapCut Malayalam — Revathi ML-TT Converter</h1>
+          <div class="sub">For CapCut titles only. Paste Malayalam ⇄ get Revathi ML-TT code. Nothing else.</div>
+        </div>
+        <span class="right badge">Profile: <strong>Revathi (ML-TT)</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="card">
+      <div class="toolbar">
+        <div class="switch" role="tablist" aria-label="Direction">
+          <button id="b-ml2tt" class="active" aria-selected="true">Malayalam → ML-TT</button>
+          <button id="b-tt2ml" aria-selected="false">ML-TT → Malayalam</button>
+        </div>
+        <span class="badge">CapCut-ready • Revathi map</span>
+        <span id="status" class="badge warn notice">First visit offline? Connect once to load the map.</span>
+        <span class="right"></span>
+        <button id="clearBtn" class="btn">Clear</button>
+        <button id="copyBtn" class="btn primary">Copy Output</button>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="io">
+        <section>
+          <div class="row">
+            <strong id="inLabel">Input (Malayalam)</strong>
+          </div>
+          <textarea id="input" placeholder="ഉദാഹരണം: മലയാളം ഒരു മനോഹരമായ ഭാഷയാണ്"></textarea>
+          <div class="muted">Paste Malayalam here. Output is Revathi ML-TT code accepted by CapCut.</div>
+        </section>
+
+        <section>
+          <div class="row">
+            <strong id="outLabel">Output (ML-TT)</strong>
+          </div>
+          <textarea id="output" readonly placeholder="ML-TT code will appear here"></textarea>
+          <div class="muted">Copy & paste this into CapCut (Revathi ML-TT font).</div>
+        </section>
+      </div>
+
+      <div id="notice" class="badge warn notice"></div>
+    </div>
+
+    <div class="muted">
+      <strong>Does:</strong> Malayalam ⇄ Revathi ML-TT for CapCut titles.  
+      <strong>Does not:</strong> Other encodings, styling, or layout. Minimal by design.
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap row" style="align-items:center;justify-content:space-between">
+      <div class="muted">© <span id="year"></span> <strong>Amal Dev Anilkumar</strong> • <a href="https://www.trudev.in" target="_blank" rel="noopener">trudev.in</a></div>
+      <div class="row muted">
+        <a href="https://www.linkedin.com/in/amal-dev-anilkumar-295071216/" target="_blank" rel="noopener">LinkedIn</a>
+        <span>•</span>
+        <a href="https://github.com/theframer" target="_blank" rel="noopener">GitHub</a>
+        <span>•</span>
+        <a href="mailto:hello@trudev.in">hello@trudev.in</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ----------------- SW register (PWA) -----------------
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(()=>{});
+      });
+    }
+
+    // ----------------- UI refs -----------------
+    const els = {
+      input: document.getElementById('input'),
+      output: document.getElementById('output'),
+      bML2: document.getElementById('b-ml2tt'),
+      bTT2: document.getElementById('b-tt2ml'),
+      inLabel: document.getElementById('inLabel'),
+      outLabel: document.getElementById('outLabel'),
+      clearBtn: document.getElementById('clearBtn'),
+      copyBtn: document.getElementById('copyBtn'),
+      notice: document.getElementById('notice'),
+      status: document.getElementById('status')
+    };
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ----------------- Direction state -----------------
+    let DIR = 'ml2tt'; // 'ml2tt' or 'tt2ml'
+    function setDir(next){
+      DIR = next;
+      els.bML2.classList.toggle('active', DIR==='ml2tt');
+      els.bTT2.classList.toggle('active', DIR==='tt2ml');
+      els.bML2.setAttribute('aria-selected', DIR==='ml2tt');
+      els.bTT2.setAttribute('aria-selected', DIR==='tt2ml');
+      els.inLabel.textContent  = DIR==='ml2tt' ? 'Input (Malayalam)' : 'Input (ML-TT)';
+      els.outLabel.textContent = DIR==='ml2tt' ? 'Output (ML-TT)'   : 'Output (Malayalam)';
+      els.input.placeholder    = DIR==='ml2tt' ? 'ഉദാഹരണം: മലയാളം...' : 'e.g. Rm³ sNSn ...';
+      els.output.placeholder   = DIR==='ml2tt' ? 'ML-TT code will appear here' : 'Malayalam will appear here';
+      convert();
+    }
+    els.bML2.addEventListener('click', ()=> setDir('ml2tt'));
+    els.bTT2.addEventListener('click', ()=> setDir('tt2ml'));
+
+    // ----------------- Load Revathi map (Payyans) -----------------
+    let REVATHI_MAP = null; // { asciiToken -> unicodeString }
+    async function loadRevathi() {
+      try {
+        const mod = await import('https://unpkg.com/@indicjs/unicode-conversion-maps?module');
+        const maps = mod.default || mod;
+        if (maps && maps.revathi) {
+          REVATHI_MAP = maps.revathi;
+          els.status.style.display = 'none';
+        } else throw new Error('Revathi map not found');
+      } catch (e) {
+        els.status.style.display = 'inline-flex'; // first visit offline
+        console.warn('Map load failed (offline/blocked). Limited until online.', e);
+      }
+    }
+
+    // ----------------- Helpers -----------------
+    function escapeRegExp(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+    // ML-TT (ASCII) → Malayalam (Unicode)
+    function asciiToUnicode(input){
+      if (!REVATHI_MAP) return input; // offline first-visit fallback
+      const keys = Object.keys(REVATHI_MAP).sort((a,b)=> b.length - a.length).map(escapeRegExp);
+      if (!keys.length) return input;
+      const re = new RegExp(keys.join('|'), 'g');
+      return input.replace(re, m => REVATHI_MAP[m] ?? m);
+    }
+
+    // Expand composites: 'ൊ'→'െ'+'ാ', 'ോ'→'േ'+'ാ', 'ൗ'→'െ'+'ൗ'
+    function expandCompositeVowels(s){
+      return s.replace(/ൊ/g,'ൊ').replace(/ോ/g,'ോ').replace(/ൗ/g,'ൌ');
+    }
+
+    // Unicode (Malayalam) → ML-TT (ASCII) with Revathi re-ordering
+    function unicodeToAscii(input){
+      if (!REVATHI_MAP) return input; // offline first-visit fallback
+
+      // Build reverse map once
+      if (!unicodeToAscii.__rev){
+        const rev = new Map();
+        for (const ascii in REVATHI_MAP){
+          const uni = REVATHI_MAP[ascii];
+          if(!rev.has(uni)) rev.set(uni, ascii);
+        }
+        const keys = Array.from(rev.keys()).sort((a,b)=> b.length - a.length).map(escapeRegExp);
+        unicodeToAscii.__rev = rev;
+        unicodeToAscii.__re  = keys.length ? new RegExp(keys.join('|'), 'g') : null;
+      }
+
+      const preSet  = new Set(['െ','േ','ൈ']);                 // pre-base
+      const postSet = new Set(['ാ','ി','ീ','ു','ൂ','ൗ','ൄ']); // post-base
+      const vir = '്';
+
+      const u2a = (chunk) => {
+        if (!unicodeToAscii.__re) return chunk;
+        return chunk.replace(unicodeToAscii.__re, m => unicodeToAscii.__rev.get(m) ?? m);
+      };
+
+      const norm = expandCompositeVowels(input);
+      const chars = Array.from(norm);
+      let out = '';
+      let i = 0;
+
+      while (i < chars.length){
+        // pre vowels
+        let preU = '';
+        while (i < chars.length && preSet.has(chars[i])) { preU += chars[i]; i++; }
+
+        // cluster: C(+vir C)*
+        let clusterU = '';
+        while (i < chars.length){
+          const ch = chars[i];
+          clusterU += ch; i++;
+          if (i < chars.length && chars[i] === vir){ clusterU += chars[i]; i++; continue; }
+          break;
+        }
+
+        // post vowels
+        let postU = '';
+        while (i < chars.length && postSet.has(chars[i])) { postU += chars[i]; i++; }
+
+        // order: PRE + CLUSTER + POST
+        out += (preU ? u2a(preU) : '') + (clusterU ? u2a(clusterU) : '') + (postU ? u2a(postU) : '');
+      }
+      return out;
+    }
+
+    // ----------------- Convert dispatcher -----------------
+    function convert(){
+      const text = els.input.value;
+      els.output.value = (DIR==='ml2tt') ? unicodeToAscii(text) : asciiToUnicode(text);
+    }
+
+    // ----------------- Buttons -----------------
+    els.input.addEventListener('input', convert);
+    els.copyBtn.addEventListener('click', async ()=>{
+      try { await navigator.clipboard.writeText(els.output.value); show('Output copied'); }
+      catch { show('Copy failed'); }
+    });
+    els.clearBtn.addEventListener('click', ()=>{
+      els.input.value = '';
+      els.output.value = '';
+      convert();
+    });
+
+    function show(msg){
+      els.notice.textContent = msg;
+      els.notice.style.display = 'inline-flex';
+      clearTimeout(window.__n); window.__n = setTimeout(()=> els.notice.style.display='none', 2000);
+    }
+
+    // ----------------- Go! -----------------
+    loadRevathi().then(convert);
+  </script>
+</body>
+</html>
